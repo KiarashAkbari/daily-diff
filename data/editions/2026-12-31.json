@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T07:02:09+03:30",
+  "summary": {
+    "en": "Two unpatched memory-safety bugs in llama.cpp's RPC server lead a day otherwise about smaller, CPU-friendly speech and multimodal models.",
+    "fa": "دو باگ حافظه در سرور RPC کتابخانه llama.cpp که هنوز وصله نشده‌اند خبر اول امروزند؛ بقیه روز درباره مدل‌های گفتار و چندوجهی کوچک‌تر و مناسب CPU است."
+  },
+  "stories": [
+    {
+      "category": {
+        "en": "Security",
+        "fa": "امنیت"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "llama.cpp RPC server: two heap out-of-bounds CVEs, fix still unmerged",
+        "fa": "سرور RPC در llama.cpp: دو CVE خواندن و نوشتن خارج از محدوده heap، و وصله‌ای که هنوز merge نشده"
+      },
+      "body": {
+        "en": "CVE-2026-158483 (CVSS 4.0: 8.8) and CVE-2026-155920 let an unauthenticated client send crafted GRAPH_COMPUTE requests with undersized or zero tensor strides (nb[0]) that bypass bounds checks in ggml-rpc-server, causing heap reads/writes outside the buffer or a crash. The CVE record lists builds through b13656 as affected. The fix, PR #34105, was confirmed by a reporter on Dec 25 to reject the reproducer, but it is still open and awaiting maintainer review, so a newer build number does not mean you are patched. The records concern ggml-rpc-server and the --rpc option, not plain llama-server.",
+        "fa": "با CVE-2026-158483 (امتیاز ۸٫۸ در CVSS 4.0) و CVE-2026-155920، هر کلاینتی بدون احراز هویت می‌تواند با درخواست GRAPH_COMPUTE دستکاری‌شده و stride کوچک یا صفر برای تنسور (nb[0])، بررسی محدوده را در ggml-rpc-server دور بزند و خارج از بافر در heap بخواند و بنویسد یا سرور را از کار بیندازد. طبق رکورد CVE، buildها تا b13656 آسیب‌پذیرند. وصله در PR #34105 است و یکی از گزارش‌دهندگان در ۲۵ دسامبر تأیید کرد که حمله را رد می‌کند، اما هنوز باز است و منتظر بازبینی؛ پس شماره build بالاتر به معنی وصله‌شدن نیست. این مشکل مربوط به ggml-rpc-server و گزینه --rpc است، نه llama-server معمولی."
+      },
+      "why": {
+        "en": "If you split a model across machines with llama.cpp RPC, keep the port (50052 in the docs) on an isolated network or turn the RPC server off until #34105 lands. Single-box CPU inference is not in scope.",
+        "fa": "اگر مدل را با RPC در llama.cpp بین چند ماشین پخش کرده‌اید، تا merge شدن #34105 پورت آن (در مستندات 50052) را فقط در شبکه ایزوله نگه دارید یا سرور RPC را خاموش کنید. اجرای محلی روی یک ماشین و CPU شامل این مشکل نیست."
+      },
+      "sources": [
+        {
+          "name": "cve.org",
+          "url": "https://www.cve.org/CVERecord?id=CVE-2026-158483"
+        },
+        {
+          "name": "github.com/ggml-org (PR #34105)",
+          "url": "https://github.com/ggml-org/llama.cpp/pull/34105"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Speech/ASR",
+        "fa": "گفتار/ASR"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "Telegram's TinyASR moves to Apache 2.0, with a 34 MiB Persian pack",
+        "fa": "مدل TinyASR تلگرام با مجوز Apache 2.0 منتشر شد، با بسته فارسی ۳۴ مگابایتی"
+      },
+      "body": {
+        "en": "TinyASR, a Rust ASR library with INT4 Zipformer/Zapformer models for 75 languages and script variants, is now Apache 2.0 for the library, the quantized packs and the float32 checkpoints. Packs are 30–38 MiB, need about 100 MiB of RAM, run on CPU and in the browser via WebAssembly, and ship with streaming plus a full-context second pass, a C API and fine-tuning/QAT recipes. Telegram's own table gives the Persian pack (34.2 MiB) 5.5% WER on FLEURS and 11.7% on Common Voice 17. MarkTechPost notes the crates.io package is still GPL-3.0, and 10 of the 40 float32 checkpoints are dequantized from INT4 rather than original weights.",
+        "fa": "TinyASR یک کتابخانه تشخیص گفتار به زبان Rust با مدل‌های INT4 از نوع Zipformer/Zapformer برای ۷۵ زبان و گونه نوشتاری است و حالا خود کتابخانه، بسته‌های کوانتیزه و checkpointهای float32 همه زیر Apache 2.0 هستند. هر بسته ۳۰ تا ۳۸ مگابایت است، حدود ۱۰۰ مگابایت RAM می‌خواهد، روی CPU و در مرورگر با WebAssembly اجرا می‌شود و حالت streaming، پاس دوم با کل متن، C API و دستورالعمل fine-tune و QAT دارد. طبق جدول خود تلگرام، بسته فارسی (۳۴٫۲ مگابایت) روی FLEURS به WER ۵٫۵ درصد و روی Common Voice 17 به ۱۱٫۷ درصد رسیده است. MarkTechPost می‌گوید بسته crates.io هنوز GPL-3.0 است و ۱۰ تا از ۴۰ checkpoint از INT4 برگردانده شده‌اند، نه وزن اصلی."
+      },
+      "why": {
+        "en": "This is a permissively licensed, CPU-only Persian ASR baseline you can benchmark against your own model and fine-tune from float32. Check checkpoints/manifest.json to see whether the Persian checkpoint is original or dequantized, and treat the WER figures as self-reported until you rerun them.",
+        "fa": "حالا یک baseline فارسی با مجوز آزاد و فقط روی CPU دارید که می‌توانید مدل خودتان را با آن مقایسه کنید و از نسخه float32 آن fine-tune بگیرید. در checkpoints/manifest.json ببینید checkpoint فارسی اصلی است یا برگردانده‌شده، و تا خودتان دوباره اجرا نکرده‌اید، اعداد WER را ادعای سازنده بدانید."
+      },
+      "sources": [
+        {
+          "name": "huggingface.co/TelegramMessenger",
+          "url": "https://huggingface.co/TelegramMessenger/TinyASR"
+        },
+        {
+          "name": "github.com/dkaraush/tinyasr",
+          "url": "https://github.com/dkaraush/tinyasr"
+        },
+        {
+          "name": "marktechpost.com",
+          "url": "https://www.marktechpost.com/2026/12/29/telegram-tinyasr-apache-2-on-device-speech-recognition/"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Models",
+        "fa": "مدل‌ها"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "MiniCPM-o 5.5 weights released under Apache 2.0, with GGUF and llama.cpp-omni support",
+        "fa": "وزن‌های MiniCPM-o 5.5 با مجوز Apache 2.0 منتشر شد، همراه با GGUF و پشتیبانی llama.cpp-omni"
+      },
+      "body": {
+        "en": "OpenBMB published the weights of MiniCPM-o 5.5, a 35B-total, 3B-active MoE that takes live audio and video, speaks, and calls tools while the conversation continues, six days after its API launch. The release includes BF16, GGUF, GPTQ, AWQ and INT4 checkpoints plus a text/vision-only speculative-decoding drafter. Serving paths are documented for vLLM-Omni, SGLang-Omni and llama.cpp-omni. OpenBMB reports an 82% memory reduction (42.4 to 7.58 GiB) for on-device use; benchmark scores are its own.",
+        "fa": "OpenBMB شش روز پس از عرضه API، وزن‌های MiniCPM-o 5.5 را منتشر کرد: یک مدل MoE با ۳۵ میلیارد پارامتر کل و ۳ میلیارد فعال که صدا و ویدئوی زنده می‌گیرد، حرف می‌زند و هم‌زمان با ادامه گفت‌وگو ابزار صدا می‌زند. نسخه‌های BF16، GGUF، GPTQ، AWQ و INT4 و یک مدل draft فقط متن و تصویر برای speculative decoding هم منتشر شده است. راه‌اندازی با vLLM-Omni، SGLang-Omni و llama.cpp-omni مستند شده است. OpenBMB می‌گوید مصرف حافظه روی دستگاه ۸۲ درصد کم شده (از ۴۲٫۴ به ۷٫۵۸ گیگابایت)؛ نتایج بنچمارک را خودش گزارش کرده است."
+      },
+      "why": {
+        "en": "A 3B-active MoE with official GGUF is about the largest full-duplex speech model that is realistic to run locally. Note that the quick-start serving examples assume a GPU, and on-device claims are measured on Apple M4/M5 hardware.",
+        "fa": "مدل MoE با ۳ میلیارد پارامتر فعال و GGUF رسمی تقریباً بزرگ‌ترین مدل گفتار full-duplex است که اجرای محلی‌اش واقع‌بینانه است. توجه کنید که مثال‌های راه‌اندازی سریع GPU فرض می‌کنند و ادعاهای اجرای روی دستگاه روی سخت‌افزار Apple M4/M5 اندازه‌گیری شده‌اند."
+      },
+      "sources": [
+        {
+          "name": "huggingface.co/openbmb",
+          "url": "https://huggingface.co/openbmb/MiniCPM-o-5_5"
+        },
+        {
+          "name": "github.com/OpenBMB",
+          "url": "https://github.com/OpenBMB/MiniCPM-o"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Tooling",
+        "fa": "ابزار"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "ExecuTorch 1.7.0: shared quantization frontend, ESP32 INT8 backend, Python output-type change coming",
+        "fa": "ExecuTorch 1.7.0: یک frontend مشترک برای کوانتیزاسیون، backend برای INT8 روی ESP32 و تغییری که در نوع خروجی پایتون در راه است"
+      },
+      "body": {
+        "en": "PyTorch's on-device runtime shipped v1.7.0 on Dec 29. It adds an experimental fused_quant frontend that keeps a quantized op and its parameters in one graph node for backends to reuse, a prototype ESP-NN backend running INT8 models on ESP32, and tighter memory plans for dynamic shapes (one Swin V2 Tiny export dropped from 45.7 GB to 17 MB planned). The Python bindings now import PyTorch lazily and warn that NumPy/DLPack calls will switch to ExecuTorchResult outputs; set EXECUTORCH_PYBINDINGS_TENSOR_OUTPUT to pin the type. CUDA source builds now require CUDA 13.2 or 13.4.",
+        "fa": "رانتایم روی‌دستگاه PyTorch نسخه 1.7.0 را در ۲۹ دسامبر منتشر کرد. در این نسخه یک frontend آزمایشی به نام fused_quant آمده که op کوانتیزه و پارامترهایش را در یک گره گراف نگه می‌دارد تا backendها از آن استفاده کنند، یک backend اولیه ESP-NN برای اجرای مدل‌های INT8 روی ESP32 اضافه شده، و برنامه حافظه برای shapeهای پویا فشرده‌تر شده است (حافظه برنامه‌ریزی‌شده یک خروجی Swin V2 Tiny از ۴۵٫۷ گیگابایت به ۱۷ مگابایت رسید). binding پایتون حالا PyTorch را lazy وارد می‌کند و هشدار می‌دهد که خروجی فراخوانی‌های NumPy/DLPack به ExecuTorchResult تغییر خواهد کرد؛ برای ثابت نگه داشتن نوع خروجی، EXECUTORCH_PYBINDINGS_TENSOR_OUTPUT را تنظیم کنید. build از سورس با CUDA حالا CUDA 13.2 یا 13.4 لازم دارد."
+      },
+      "why": {
+        "en": "If you export small PyTorch models for edge or CPU targets, pin the output type now so the upcoming default change does not break your inference code, and check your CUDA toolkit before rebuilding from source.",
+        "fa": "اگر مدل‌های کوچک PyTorch را برای دستگاه‌های لبه یا CPU export می‌کنید، همین حالا نوع خروجی را ثابت کنید تا تغییر پیش‌فرض بعدی کد inference شما را نشکند، و قبل از build دوباره از سورس نسخه CUDA toolkit را بررسی کنید."
+      },
+      "sources": [
+        {
+          "name": "github.com/pytorch/executorch",
+          "url": "https://github.com/pytorch/executorch/releases/tag/v1.7.0"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Speech/ASR",
+        "fa": "گفتار/ASR"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "Qwen-Audio-4-ASR goes live on Alibaba Model Studio: 153 languages, API only",
+        "fa": "Qwen-Audio-4-ASR روی Alibaba Model Studio در دسترس است: ۱۵۳ زبان، فقط از طریق API"
+      },
+      "body": {
+        "en": "Alibaba released Qwen-Audio-4 Live, TTS and ASR on Dec 30. The ASR model, plus a streaming variant, is documented on Model Studio (Singapore, Beijing and Frankfurt) with speaker diarization, timestamps, code-switching, hotwords and context-guided recognition. Alibaba claims 153 languages and a 42.2% lower average error rate across 16 priority languages than the previous generation; those numbers are vendor-reported. No weights were released.",
+        "fa": "علی‌بابا در ۳۰ دسامبر مدل‌های Live، TTS و ASR از خانواده Qwen-Audio-4 را عرضه کرد. مدل ASR و نسخه streaming آن در Model Studio (سنگاپور، پکن و فرانکفورت) مستند شده‌اند و جداسازی گوینده، زمان‌بندی، تغییر زبان در میان جمله، hotword و تشخیص با کمک زمینه را پشتیبانی می‌کنند. علی‌بابا ادعا می‌کند ۱۵۳ زبان را پوشش می‌دهد و میانگین خطا در ۱۶ زبان اصلی ۴۲٫۲ درصد کمتر از نسل قبل است؛ این اعداد را خود سازنده گزارش کرده است. وزنی منتشر نشده است."
+      },
+      "why": {
+        "en": "This is a hosted reference point for diarized, multilingual transcription, not something you can run offline. If you use it to score Persian, check the official language list first and measure on your own test set.",
+        "fa": "این یک مرجع میزبانی‌شده برای رونویسی چندزبانه با جداسازی گوینده است، نه چیزی که بشود آفلاین اجرا کرد. اگر می‌خواهید برای ارزیابی فارسی از آن استفاده کنید، اول فهرست رسمی زبان‌ها را ببینید و روی مجموعه آزمون خودتان اندازه بگیرید."
+      },
+      "sources": [
+        {
+          "name": "alibabacloud.com",
+          "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-4-asr"
+        },
+        {
+          "name": "qbitai.com",
+          "url": "https://www.qbitai.com/2026/12/520085.html"
+        }
+      ]
+    }
+  ],
+  "skipped": {
+    "en": "Left out: Qwen-Image-3.5 (API-only image editing), Ling-3.3-flash, LLaDA3.0-Air and MAGI-2 (100B–560B-class weights that need multi-GPU nodes, with self-reported speedups), the AI-assisted Langlands proof (not an engineering change), Kimi K3.2 Flash API pricing, DeepSeek's late-refusal moderation note (single secondary report), and the February US House AI hearing (no rule yet).",
+    "fa": "کنار گذاشته شد: Qwen-Image-3.5 (ویرایش تصویر فقط با API)، Ling-3.3-flash، LLaDA3.0-Air و MAGI-2 (وزن‌هایی در رده ۱۰۰ تا ۵۶۰ میلیارد پارامتر که چند GPU لازم دارند و ادعای سرعتشان را خود سازنده گزارش کرده)، اثبات بخشی از برنامه Langlands با کمک هوش مصنوعی (تغییری در کار مهندسی نیست)، قیمت API مدل Kimi K3.2 Flash، یادداشت DeepSeek درباره رد دیرهنگام پاسخ (فقط یک گزارش دست‌دوم) و جلسه بهمن‌ماه مجلس نمایندگان آمریکا درباره هوش مصنوعی (هنوز قانونی نیامده)."
+  }
+}
