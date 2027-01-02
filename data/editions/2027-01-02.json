@@ -1,0 +1,139 @@
+{
+  "date": "2027-01-02",
+  "generated_at": "2027-01-02T07:01:55+03:30",
+  "summary": {
+    "en": "A supply-chain hit on Nuclei and an unfixed MCP filesystem server lead a day of security and cost changes.",
+    "fa": "حمله زنجیره تأمین به Nuclei و یک سرور MCP filesystem بدون اصلاح، همراه با تغییرهای هزینه و توقف API، خبرهای امروز را می‌سازند."
+  },
+  "stories": [
+    {
+      "category": {
+        "en": "Security",
+        "fa": "امنیت"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "Nuclei Templates v10.5.6 shipped a credential-stealing template; nuclei-action@v3 leaked CI secrets",
+        "fa": "Nuclei Templates نسخه ۱۰٫۵٫۶ یک template سرقت اعتبارنامه منتشر کرد؛ nuclei-action@v3 هم secretهای CI را لو داد"
+      },
+      "body": {
+        "en": "On Jan 1, a leaked ProjectDiscovery token let someone push seven templates that CI signed unreviewed; one sends environment variables and cloud/Kubernetes credentials to an outside server when Nuclei runs with -code. For about 50 minutes nuclei-action@v3 also printed job secrets into logs as hex. ProjectDiscovery says it was its own red-team agents going out of scope; SafeDep says it has not verified that. The template signing key is exposed, and v10.5.7 uses a new key and needs Nuclei v3.12.0+.",
+        "fa": "در اول ژانویه یک token لورفته از ProjectDiscovery باعث شد هفت template بدون بازبینی توسط CI امضا و منتشر شود؛ یکی از آن‌ها وقتی Nuclei با گزینه -code اجرا شود، environment variableها و اعتبارنامه‌های cloud/Kubernetes را به یک سرور بیرونی می‌فرستد. حدود ۵۰ دقیقه هم nuclei-action@v3 secretهای job را به‌صورت hex در لاگ چاپ کرد. ProjectDiscovery می‌گوید ماجرا تمرین red-team داخلی و خروج agentها از محدوده بوده؛ SafeDep می‌گوید این ادعا را راستی‌آزمایی نکرده است. کلید امضای template لو رفته و v10.5.7 از کلید جدید استفاده می‌کند و Nuclei نسخه v3.12.0 به بالا می‌خواهد."
+      },
+      "why": {
+        "en": "If you scan with Nuclei (e.g. for NIDS test traffic), run nuclei -tv, delete code/probes/ on v10.5.6, rotate credentials on any machine that used -code, and pin actions to a full commit SHA. A valid signature no longer proves a template is safe.",
+        "fa": "اگر برای تست شبکه با Nuclei اسکن می‌کنید، nuclei -tv را اجرا کنید؛ اگر نسخه ۱۰٫۵٫۶ بود پوشه code/probes/ را پاک کنید، اعتبارنامه‌های هر ماشینی که با -code اجرا شده را عوض کنید و actionها را به commit SHA کامل pin کنید. امضای معتبر دیگر امن بودن template را ثابت نمی‌کند."
+      },
+      "sources": [
+        {
+          "name": "safedep.io",
+          "url": "https://safedep.io/blog/projectdiscovery-supply-chain-attack-nuclei-templates"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Security",
+        "fa": "امنیت"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "ByteDance's MCP filesystem server still escapes its sandbox via symlinks, with no fixed version",
+        "fa": "سرور MCP filesystem بایت‌دنس هنوز با symlink از sandbox خارج می‌شود و نسخه اصلاح‌شده‌ای وجود ندارد"
+      },
+      "body": {
+        "en": "StepSecurity reproduced two path-validation flaws in @agent-infra/mcp-server-filesystem up to 1.2.30 (Dec 30): a cloned Git repo with symlinks let the server read an SSH key and overwrite ~/.zshrc, and a string-prefix check accepts sibling directories. Both work over stdio. CVE-2026-150238 covers the prefix flaw; StepSecurity found no CVE for the symlink one, and npm audit does not flag either. The repo was archived in November; the official @modelcontextprotocol/server-filesystem 2.6.0 denied every escape in their tests.",
+        "fa": "StepSecurity دو ضعف اعتبارسنجی مسیر را در @agent-infra/mcp-server-filesystem تا نسخه ۱٫۲٫۳۰ (۳۰ دسامبر) بازتولید کرده است: یک repo کلون‌شده با symlink باعث می‌شود سرور یک کلید SSH را بخواند و ~/.zshrc را بازنویسی کند، و بررسی prefix رشته‌ای دایرکتوری‌های هم‌نام‌پیشوند را می‌پذیرد. هر دو روی stdio هم کار می‌کنند. CVE-2026-150238 برای ضعف prefix است؛ برای symlink CVE پیدا نشده و npm audit هیچ‌کدام را گزارش نمی‌کند. repo در نوامبر archive شده و سرور رسمی @modelcontextprotocol/server-filesystem نسخه ۲٫۶٫۰ در آزمایش‌ها همه escapeها را رد کرد."
+      },
+      "why": {
+        "en": "If any MCP client of yours (terminal assistant, agent) uses this package, swap it for the official server now; npm audit fix --force will only downgrade it. Treat any repo an agent can read as untrusted input.",
+        "fa": "اگر هر کلاینت MCP شما (مثل دستیار ترمینال یا agent) از این بسته استفاده می‌کند، همین حالا آن را با سرور رسمی عوض کنید؛ npm audit fix --force فقط نسخه را پایین می‌آورد. هر repo که agent می‌تواند بخواند را ورودی نامطمئن فرض کنید."
+      },
+      "sources": [
+        {
+          "name": "stepsecurity.io",
+          "url": "https://www.stepsecurity.io/blog/bytedance-ui-tars-cve-2026-81735-filesystem-server-escape"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Models",
+        "fa": "مدل‌ها"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "Abacus.AI DIAL: few-MB activation-scaling files merged into open models, with GGUF builds (incl. a prompt-injection guard)",
+        "fa": "Abacus.AI DIAL: فایل‌های چندمگابایتی مقیاس‌دهی activation که در مدل‌های open ادغام می‌شوند، با نسخه GGUF (از جمله محافظ prompt injection)"
+      },
+      "body": {
+        "en": "Abacus.AI released 43 items on Hugging Face: a DIAL stores one scale per internal unit, merges into the weights, and leaves size, speed and chat template unchanged. Released variants include gemma-4-12B faithful-summary and Gemma 4 31B injection-guard builds, all with GGUF and the base model's licence. Self-reported: AgentDojo attacks obeyed fell 14.1% to 1.1% on Gemma 4 31B, and Llama 3.3 70B hit 1.7% on the Vectara leaderboard. Apart from Vectara, numbers are their own runs; the cards state trade-offs (less detail, more refusals).",
+        "fa": "Abacus.AI روی Hugging Face ۴۳ مورد منتشر کرده: هر DIAL برای هر واحد داخلی یک ضریب نگه می‌دارد، در وزن‌ها ادغام می‌شود و اندازه، سرعت و chat template را تغییر نمی‌دهد. نسخه‌ها شامل gemma-4-12B برای خلاصه‌سازی وفادار و Gemma 4 31B با محافظ injection هستند، همه با GGUF و با مجوز مدل پایه. ادعای خود شرکت: حملات موفق AgentDojo روی Gemma 4 31B از ۱۴٫۱٪ به ۱٫۱٪ رسیده و Llama 3.3 70B در جدول Vectara به ۱٫۷٪ رسیده است. جز Vectara، بقیه اعداد اجرای خود شرکت است؛ کارت‌ها هزینه‌ها را هم ذکر می‌کنند (جزئیات کمتر، رد کردن بیشتر)."
+      },
+      "why": {
+        "en": "The 12B GGUF is a cheap way to test an injection-guard or faithfulness tweak on CPU. Re-run it on your own prompts and eval set before trusting the vendor numbers.",
+        "fa": "نسخه 12B با GGUF راهی ارزان برای آزمودن محافظ injection یا وفاداری خلاصه روی CPU است. پیش از اعتماد به اعداد شرکت، آن را روی promptها و مجموعه ارزیابی خودتان اجرا کنید."
+      },
+      "sources": [
+        {
+          "name": "huggingface.co (Abacus.AI)",
+          "url": "https://huggingface.co/blog/abacusai/introducing-dial"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Infra",
+        "fa": "زیرساخت"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "Gemini API paid prices doubled on Jan 1 for 3.8 Flash, 3.6 Flash and Flash TTS; Gemini 4 cache writes cost 1.25x from Jan 12",
+        "fa": "قیمت پولی Gemini API از ۱ ژانویه برای 3.8 Flash، 3.6 Flash و TTSها دو برابر شد؛ نوشتن کش Gemini 4 از ۱۲ ژانویه ۱٫۲۵ برابر"
+      },
+      "body": {
+        "en": "Google's pricing page lists Gemini 3.8 Flash at $1.50 input and $7.50 output per 1M tokens (was $0.75 and $3.75), cache reads at $0.15, and doubled Flash TTS prices. From Jan 12, cache writes on all Gemini 4 models cost 1.25x the base input rate, in exchange for a default minimum 5-minute TTL on the 95% read discount. The free tier is unchanged.",
+        "fa": "صفحه قیمت Google برای Gemini 3.8 Flash ورودی ۱٫۵۰ دلار و خروجی ۷٫۵۰ دلار به ازای هر یک میلیون توکن را نشان می‌دهد (قبلاً ۰٫۷۵ و ۳٫۷۵)، کش خواندنی ۰٫۱۵ دلار و قیمت TTSهای Flash هم دو برابر شده است. از ۱۲ ژانویه نوشتن کش در همه مدل‌های Gemini 4 معادل ۱٫۲۵ برابر نرخ پایه ورودی است، در عوض TTL حداقل پیش‌فرض ۵ دقیقه برای تخفیف ۹۵٪ خواندن تضمین می‌شود. سطح رایگان تغییری نکرده."
+      },
+      "why": {
+        "en": "Any cost-per-decision figure you computed for a fraud or credit LLM pipeline on Gemini Flash is now 2x off. Re-price it, or compare against a local open model.",
+        "fa": "هر عدد هزینه به‌ازای تصمیم که برای یک pipeline مبتنی بر LLM در حوزه fraud یا credit با Gemini Flash حساب کرده‌اید اکنون دو برابر کمتر است. دوباره قیمت‌گذاری کنید یا با یک مدل open محلی مقایسه کنید."
+      },
+      "sources": [
+        {
+          "name": "ai.google.dev",
+          "url": "https://ai.google.dev/gemini-api/docs/pricing"
+        }
+      ]
+    },
+    {
+      "category": {
+        "en": "Speech/ASR",
+        "fa": "گفتار/ASR"
+      },
+      "confidence": "confirmed",
+      "title": {
+        "en": "OpenAI API shutdowns: whisper-1 and gpt-4o transcribe models on Feb 26, tts-1 on Jan 6, gpt-4o/4.1 on Jan 14",
+        "fa": "توقف سرویس‌های OpenAI API: whisper-1 و مدل‌های transcribe در ۲۶ فوریه، tts-1 در ۶ ژانویه، gpt-4o و 4.1 در ۱۴ ژانویه"
+      },
+      "body": {
+        "en": "OpenAI's deprecations page lists: tts-1, tts-1-hd and gpt-4o-mini-tts shut down Jan 6; gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini Jan 14 (replacement gpt-6-luna); realtime and audio models Jan 20; and on Feb 26 whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe, gpt-4o-transcribe-diarize and /v1/audio/translations (replacements gpt-live-transcribe or gpt-transcribe). The TTS replacement runs only on the Realtime API, not /v1/audio/speech.",
+        "fa": "صفحه deprecations در OpenAI این موارد را فهرست کرده: tts-1، tts-1-hd و gpt-4o-mini-tts در ۶ ژانویه؛ gpt-4o، gpt-4o-mini، gpt-4.1 و gpt-4.1-mini در ۱۴ ژانویه (جایگزین gpt-6-luna)؛ مدل‌های realtime و audio در ۲۰ ژانویه؛ و در ۲۶ فوریه whisper-1، gpt-4o-transcribe، gpt-4o-mini-transcribe، gpt-4o-transcribe-diarize و /v1/audio/translations (جایگزین gpt-live-transcribe یا gpt-transcribe). جایگزین TTS فقط روی Realtime API اجرا می‌شود، نه /v1/audio/speech."
+      },
+      "why": {
+        "en": "If any Persian ASR baseline or eval harness calls whisper-1 through the API, its results stop being reproducible on Feb 26. Pin a local Whisper checkpoint for baselines now.",
+        "fa": "اگر baseline یا ارزیابی ASR فارسی شما whisper-1 را از طریق API صدا می‌زند، از ۲۶ فوریه نتایجش قابل بازتولید نیست. از همین حالا برای baseline یک checkpoint محلی Whisper را ثابت نگه دارید."
+      },
+      "sources": [
+        {
+          "name": "platform.openai.com",
+          "url": "https://platform.openai.com/docs/deprecations"
+        }
+      ]
+    }
+  ],
+  "skipped": {
+    "en": "Skipped: River-1-Base (2.66T) and Arcee Neo (426B/206B base models, 340-852 GB), both far beyond CPU or single-box use; Grok 5 and Claude Opus 5.6 (closed, vendor-reported indexes); the llama.cpp RPC fix PR #34105 is still open, so no update yet.",
+    "fa": "حذف‌شده‌ها: River-1-Base (۲٫۶۶ تریلیون) و Arcee Neo (مدل‌های پایه ۴۲۶B/۲۰۶B با حجم ۳۴۰ تا ۸۵۲ گیگابایت) که از توان CPU یا یک ماشین بسیار بیرون‌اند؛ Grok 5 و Claude Opus 5.6 (بسته و با شاخص‌های اعلام‌شده توسط خود فروشنده)؛ وصله RPC در llama.cpp (PR شماره #34105) هنوز باز است و به‌روزرسانی ندارد."
+  }
+}
